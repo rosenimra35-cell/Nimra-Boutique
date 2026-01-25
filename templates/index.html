@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nimra Boutique | An exclusive shop for your family</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* GLOBAL STYLES */
+        body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; background-color: #f3f4f6; color: #1f2937; }
+        
+        /* NAVBAR */
+        nav { background: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        nav h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: #111; }
+        nav a { color: #4b5563; text-decoration: none; margin-left: 30px; font-weight: 600; font-size: 15px; transition: color 0.3s; }
+        nav a:hover { color: #b52828; }
+        nav .cart-link { background: #eff6ff; color: #300000; padding: 8px 16px; border-radius: 20px; }
+
+        /* HERO SECTION (The Big Banner) */
+        .hero { background: linear-gradient(135deg, #790000 0%, #af1e1e 100%); color: white; padding: 80px 20px; text-align: center; }
+        .hero h2 { font-size: 48px; margin: 0 0 15px 0; font-weight: 800; }
+        .hero p { font-size: 18px; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+
+        /* PRODUCT GRID */
+        .container { padding: 60px 5%; max-width: 1200px; margin: 0 auto; }
+        .section-title { font-size: 28px; font-weight: 800; margin-bottom: 40px; border-left: 5px solid #b31b1b; padding-left: 15px; }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 40px; }
+        
+        /* CARD DESIGN */
+        .card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); transition: transform 0.3s, box-shadow 0.3s; border: 1px solid #f3f4f6; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .card img { width: 100%; height: 250px; object-fit: cover; background-color: #e5e7eb; }
+        .card-body { padding: 25px; }
+        .card h3 { margin: 0 0 10px 0; font-size: 18px; font-weight: 600; }
+        .price { font-size: 20px; color: #570202; font-weight: 800; display: block; margin-bottom: 20px; }
+        
+        .btn { width: 100%; background-color: #111; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: background 0.3s; }
+        .btn:hover { background-color: #333; }
+
+        /* FOOTER */
+        footer { background: #111; color: #9ca3af; text-align: center; padding: 40px 0; margin-top: 80px; }
+        footer p { margin: 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1>🛍️ Nimra Boutique</h1>
+        <div>
+            <a href="index.html">Home</a>
+            <a href="cart.html" class="cart-link">🛒 My Cart</a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h2>An exclusive shop for your family.</h2>
+        <p>Explore the variety of trending and modern clothes and garmends</p>
+    </div>
+
+    <div class="container">
+        <h3 class="section-title">Latest Arrivals</h3>
+        <div id="product-list" class="product-grid">
+            </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Nimra Boutique. Designed in India.</p>
+    </footer>
+
+    <script>
+        fetch('/api/products/')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('product-list');
+                data.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    // NOTE: I added the ₹ symbol here for you!
+                    card.innerHTML = `
+                        <img src="${product.image ? product.image : 'https://via.placeholder.com/300'}" alt="${product.name}">
+                        <div class="card-body">
+                            <h3>${product.name}</h3>
+                            <span class="price">₹${product.price}</span>
+                            <button class="btn" onclick="addToCart(${product.id})">Add to Cart</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+
+        function addToCart(id) {
+            fetch('/api/add-to-cart/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ product_id: id })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(`Added to cart! Total items: ${data.items.length}`);
+            });
+        }
+    </script>
+</body>
+</html>
